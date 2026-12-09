@@ -17,6 +17,7 @@
 - **보호 영역 분리**: 사용자 프롬프트, AI 응답 본문, 코드 블록(`<pre>`/`<code>`), 터미널(`.xterm`), 파일 트리의 파일명 등은 번역하지 않고 원문 그대로 유지합니다.
 - **실시간 한/영 전환**: 실행 중 언제든 단축키로 한국어 ↔ 영어를 즉시 전환할 수 있습니다.
 - **사용자 정의 번역 지원**: `~/.agy-ko/custom.json`에 나만의 용어 번역을 추가하면 업데이트 후에도 유지됩니다.
+- **폭넓은 UI 번역 커버리지**: Antigravity v2.39.0 기준 **2,802개 UI 문구** 및 **107개 동적 패턴**(설정·권한·사용량 팝오버·모델 툴팁·작업 시간/푸터 등)을 지원합니다.
 
 ---
 
@@ -25,7 +26,7 @@
 ```text
 사용자가 평소처럼 원본 Antigravity 앱 실행
   │
-  ├─► 백그라운드 감시 서비스 (agy-ko watch / macOS LaunchAgent)
+  ├─► 백그라운드 감시 서비스 (macOS LaunchAgent / Windows Startup / Linux systemd)
   │     └─► 새 Antigravity 실행 감지 시 --remote-debugging-port=0 으로 자동 연결
   │           (이미 실행 중이던 기존 대화 세션은 절대 강제 종료하지 않음)
   │
@@ -80,6 +81,7 @@ cd antigravity-ko
 ```bash
 agy-ko launch             # 한국어 패치 모드로 Antigravity 실행
 agy-ko launch --restart   # 이미 실행 중이면 재시작 후 한국어 패치 적용
+agy-ko service install    # 자동 감시 서비스 등록 및 시작
 agy-ko service status     # 백그라운드 자동 감시 서비스 상태 확인
 agy-ko service start|stop # 자동 감시 서비스 시작 / 중지
 agy-ko service uninstall  # 자동 감시 서비스만 해제 (CLI는 유지)
@@ -89,6 +91,8 @@ agy-ko stop               # 실행 중인 한국어 브리지/워처 종료
 agy-ko extract            # 새 Antigravity 버전에서 미번역 문자열 추출
 agy-ko update             # antigravity-ko 최신 버전으로 업데이트
 ```
+
+> **업데이트 참고**: Git 기반 설치본은 `agy-ko update`로 바로 업데이트됩니다. Windows(`install.ps1`)나 `git` 없는 환경에서 설치한 경우 원라인 설치 명령을 다시 실행하면 최신 버전으로 업데이트되며, `custom.json`은 그대로 보존됩니다.
 
 ### 3. 실시간 한/영 전환 단축키
 
@@ -162,12 +166,15 @@ agy-ko launch --restart --collect-missing
 ## FAQ
 
 **Q. Antigravity가 업데이트되면 패치를 다시 설치해야 하나요?**
+
 A. 아니요. 자동 감시 서비스(또는 `agy-ko launch`)를 사용하면 새 버전의 Antigravity에서도 기존 번역이 즉시 그대로 적용됩니다. 새 버전에 새로 추가된 버튼/메뉴만 나중에 `agy-ko update`로 최신 사전을 받아오면 됩니다.
 
 **Q. Node.js를 꼭 따로 설치해야 하나요?**
+
 A. 아니요. Node.js가 설치되어 있지 않아도 Antigravity 내부의 Electron 런타임(`ELECTRON_RUN_AS_NODE=1`)을 이용해 자동으로 동작합니다.
 
 **Q. AI가 작성해 주는 코드나 채팅 답변까지 강제로 바뀌지 않나요?**
+
 A. 네. `<pre>`, `<code>`, 에디터, 터미널, 사용자/에이전트 메시지 본문 영역은 보호 구역으로 지정되어 번역 대상에서 완전히 제외됩니다.
 
 ---
