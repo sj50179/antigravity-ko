@@ -1,0 +1,650 @@
+{
+  "_meta": {
+    "schemaVersion": 1,
+    "description": "Dynamic parameterized UI string patterns for Antigravity"
+  },
+  "patterns": [
+    {
+      "pattern": "^(\\d+)h limit$",
+      "flags": "",
+      "replace": "$1시간 한도",
+      "example": "5h limit"
+    },
+    {
+      "pattern": "^(\\d+)d limit$",
+      "flags": "",
+      "replace": "$1일 한도",
+      "example": "7d limit"
+    },
+    {
+      "pattern": "^(\\d+)m limit$",
+      "flags": "",
+      "replace": "$1분 한도",
+      "example": "30m limit"
+    },
+    {
+      "pattern": "^(\\d+)% left$",
+      "flags": "",
+      "replace": "$1% 남음",
+      "example": "31% left"
+    },
+    {
+      "pattern": "^Resets in <1m$",
+      "flags": "",
+      "replace": "1분 미만 후 초기화",
+      "example": "Resets in <1m"
+    },
+    {
+      "pattern": "^Resets in (\\d+)d (\\d+)h$",
+      "flags": "",
+      "replace": "$1일 $2시간 후 초기화",
+      "example": "Resets in 5d 1h"
+    },
+    {
+      "pattern": "^Resets in (\\d+)d$",
+      "flags": "",
+      "replace": "$1일 후 초기화",
+      "example": "Resets in 5d"
+    },
+    {
+      "pattern": "^Resets in (\\d+)h (\\d+)m$",
+      "flags": "",
+      "replace": "$1시간 $2분 후 초기화",
+      "example": "Resets in 3h 31m"
+    },
+    {
+      "pattern": "^Resets in (\\d+)h$",
+      "flags": "",
+      "replace": "$1시간 후 초기화",
+      "example": "Resets in 3h"
+    },
+    {
+      "pattern": "^Resets in (\\d+)m$",
+      "flags": "",
+      "replace": "$1분 후 초기화",
+      "example": "Resets in 15m"
+    },
+    {
+      "pattern": "^(\\d+)s ago$",
+      "flags": "",
+      "replace": "$1초 전",
+      "example": "30s ago"
+    },
+    {
+      "pattern": "^(\\d+)m ago$",
+      "flags": "",
+      "replace": "$1분 전",
+      "example": "9m ago"
+    },
+    {
+      "pattern": "^(\\d+)h ago$",
+      "flags": "",
+      "replace": "$1시간 전",
+      "example": "2h ago"
+    },
+    {
+      "pattern": "^(\\d+)d ago$",
+      "flags": "",
+      "replace": "$1일 전",
+      "example": "4d ago"
+    },
+    {
+      "pattern": "^(\\d+)w ago$",
+      "flags": "",
+      "replace": "$1주 전",
+      "example": "2w ago"
+    },
+    {
+      "pattern": "^(\\d+)mo ago$",
+      "flags": "",
+      "replace": "$1개월 전",
+      "example": "3mo ago"
+    },
+    {
+      "pattern": "^Worked for <1s$",
+      "flags": "",
+      "replace": "1초 미만 작업함",
+      "example": "Worked for <1s"
+    },
+    {
+      "pattern": "^Worked for (\\d+)h (\\d+)m\\s*·\\s*(\\d+)\\s+updates?$",
+      "flags": "",
+      "replace": "$1시간 $2분 동안 작업함 · 업데이트 $3개",
+      "example": "Worked for 1h 5m · 3 updates"
+    },
+    {
+      "pattern": "^Worked for (\\d+)m (\\d+)s\\s*·\\s*(\\d+)\\s+updates?$",
+      "flags": "",
+      "replace": "$1분 $2초 동안 작업함 · 업데이트 $3개",
+      "example": "Worked for 2m 10s · 2 updates"
+    },
+    {
+      "pattern": "^Worked for (\\d+)h\\s*·\\s*(\\d+)\\s+updates?$",
+      "flags": "",
+      "replace": "$1시간 동안 작업함 · 업데이트 $2개",
+      "example": "Worked for 1h · 2 updates"
+    },
+    {
+      "pattern": "^Worked for (\\d+)m\\s*·\\s*(\\d+)\\s+updates?$",
+      "flags": "",
+      "replace": "$1분 동안 작업함 · 업데이트 $2개",
+      "example": "Worked for 2m · 1 update"
+    },
+    {
+      "pattern": "^Worked for (\\d+)s\\s*·\\s*(\\d+)\\s+updates?$",
+      "flags": "",
+      "replace": "$1초 동안 작업함 · 업데이트 $2개",
+      "example": "Worked for 45s · 2 updates"
+    },
+    {
+      "pattern": "^Worked for (\\d+)h (\\d+)m$",
+      "flags": "",
+      "replace": "$1시간 $2분 동안 작업함",
+      "example": "Worked for 1h 5m"
+    },
+    {
+      "pattern": "^Worked for (\\d+)m (\\d+)s$",
+      "flags": "",
+      "replace": "$1분 $2초 동안 작업함",
+      "example": "Worked for 1m 23s"
+    },
+    {
+      "pattern": "^Worked for (\\d+)h$",
+      "flags": "",
+      "replace": "$1시간 동안 작업함",
+      "example": "Worked for 1h"
+    },
+    {
+      "pattern": "^Worked for (\\d+)m$",
+      "flags": "",
+      "replace": "$1분 동안 작업함",
+      "example": "Worked for 2m"
+    },
+    {
+      "pattern": "^Worked for (\\d+)s$",
+      "flags": "",
+      "replace": "$1초 동안 작업함",
+      "example": "Worked for 59s"
+    },
+    {
+      "pattern": "^Thought for (\\d+)m (\\d+)s$",
+      "flags": "",
+      "replace": "$1분 $2초 동안 생각함",
+      "example": "Thought for 1m 12s"
+    },
+    {
+      "pattern": "^Thought for (\\d+)m$",
+      "flags": "",
+      "replace": "$1분 동안 생각함",
+      "example": "Thought for 2m"
+    },
+    {
+      "pattern": "^Thought for (\\d+)s$",
+      "flags": "",
+      "replace": "$1초 동안 생각함",
+      "example": "Thought for 5s"
+    },
+    {
+      "pattern": "^(\\d+)/(\\d+)\\s+steps?$",
+      "flags": "",
+      "replace": "$1/$2 단계",
+      "example": "3/3 steps"
+    },
+    {
+      "pattern": "^(\\d+)\\s+steps?$",
+      "flags": "",
+      "replace": "$1단계",
+      "example": "3 steps"
+    },
+    {
+      "pattern": "^(\\d+)\\s+updates?$",
+      "flags": "",
+      "replace": "업데이트 $1개",
+      "example": "2 updates"
+    },
+    {
+      "pattern": "^Exceeded the customization token budget \\(([\\d,]+) tokens\\) and was excluded from context\\.$",
+      "flags": "",
+      "replace": "사용자 지정 토큰 예산($1 토큰)을 초과하여 컨텍스트에서 제외되었습니다.",
+      "example": "Exceeded the customization token budget (12,000 tokens) and was excluded from context."
+    },
+    {
+      "pattern": "^All tools in this MCP server \\(([\\d,]+) tokens\\) exceeded the customization budget and were excluded from context\\.$",
+      "flags": "",
+      "replace": "이 MCP 서버의 모든 도구($1 토큰)가 사용자 지정 예산을 초과하여 컨텍스트에서 제외되었습니다.",
+      "example": "All tools in this MCP server (3,687 tokens) exceeded the customization budget and were excluded from context."
+    },
+    {
+      "pattern": "^Exceeded the rules token budget\\. Full rule content \\(([\\d,]+) tokens\\) was replaced with a lightweight file-path pointer in context\\.$",
+      "flags": "",
+      "replace": "규칙 토큰 예산을 초과했습니다. 전체 규칙 내용($1 토큰)이 컨텍스트에서 경량 파일 경로 포인터로 대체되었습니다.",
+      "example": "Exceeded the rules token budget. Full rule content (8,400 tokens) was replaced with a lightweight file-path pointer in context."
+    },
+    {
+      "pattern": "^All (\\d+) will be revoked\\. The plugin will ask before doing this again\\.$",
+      "flags": "",
+      "replace": "총 $1개의 권한이 모두 취소됩니다. 플러그인이 다시 실행하기 전에 확인을 요청합니다.",
+      "example": "All 3 will be revoked. The plugin will ask before doing this again."
+    },
+    {
+      "pattern": "^Your plan:\\s*(.+)$",
+      "flags": "",
+      "replace": "현재 요금제: $1",
+      "example": "Your plan: Google AI Pro"
+    },
+    {
+      "pattern": "^You can upgrade to an?\\s+(.+?)\\s+plan to receive higher rate limits\\.$",
+      "flags": "",
+      "replace": "$1 요금제로 업그레이드하면 더 높은 사용 한도를 받을 수 있습니다.",
+      "example": "You can upgrade to a Google AI Ultra plan to receive higher rate limits."
+    },
+    {
+      "pattern": "^Upgrade to\\s+(.+)$",
+      "flags": "",
+      "replace": "$1(으)로 업그레이드",
+      "example": "Upgrade to AI Ultra"
+    },
+    {
+      "pattern": "^When toggled on,\\s+(.+?)\\s+will use your AI credits to fulfill model requests once you're out of model quota\\.\\s+\\1\\s+will always use your model quota first before using AI credits\\.$",
+      "flags": "",
+      "replace": "켜면 모델 할당량이 소진된 후 $1가 AI 크레딧을 사용해 모델 요청을 처리합니다. $1는 AI 크레딧을 사용하기 전에 항상 모델 할당량을 먼저 사용합니다.",
+      "example": "When toggled on, Antigravity will use your AI credits to fulfill model requests once you're out of model quota. Antigravity will always use your model quota first before using AI credits."
+    },
+    {
+      "pattern": "^You have used some of your weekly limit, it will fully refresh in (\\d+) days?, (\\d+) hours?\\.$",
+      "flags": "",
+      "replace": "주간 한도의 일부를 사용했습니다. $1일 $2시간 후 완전히 초기화됩니다.",
+      "example": "You have used some of your weekly limit, it will fully refresh in 5 days, 2 hours."
+    },
+    {
+      "pattern": "^You have used some of your weekly limit, it will fully refresh in (\\d+) hours?, (\\d+) minutes?\\.$",
+      "flags": "",
+      "replace": "주간 한도의 일부를 사용했습니다. $1시간 $2분 후 완전히 초기화됩니다.",
+      "example": "You have used some of your weekly limit, it will fully refresh in 3 hours, 15 minutes."
+    },
+    {
+      "pattern": "^You have used some of your weekly limit, it will fully refresh in (\\d+) days?\\.$",
+      "flags": "",
+      "replace": "주간 한도의 일부를 사용했습니다. $1일 후 완전히 초기화됩니다.",
+      "example": "You have used some of your weekly limit, it will fully refresh in 4 days."
+    },
+    {
+      "pattern": "^You have used some of your weekly limit, it will fully refresh in (\\d+) hours?\\.$",
+      "flags": "",
+      "replace": "주간 한도의 일부를 사용했습니다. $1시간 후 완전히 초기화됩니다.",
+      "example": "You have used some of your weekly limit, it will fully refresh in 6 hours."
+    },
+    {
+      "pattern": "^You have used some of your 5-hour limit, it will fully refresh in (\\d+) hours?, (\\d+) minutes?\\.$",
+      "flags": "",
+      "replace": "5시간 한도의 일부를 사용했습니다. $1시간 $2분 후 완전히 초기화됩니다.",
+      "example": "You have used some of your 5-hour limit, it will fully refresh in 3 hours, 49 minutes."
+    },
+    {
+      "pattern": "^You have used some of your 5-hour limit, it will fully refresh in (\\d+) hours?\\.$",
+      "flags": "",
+      "replace": "5시간 한도의 일부를 사용했습니다. $1시간 후 완전히 초기화됩니다.",
+      "example": "You have used some of your 5-hour limit, it will fully refresh in 2 hours."
+    },
+    {
+      "pattern": "^You have used some of your 5-hour limit, it will fully refresh in (\\d+) minutes?\\.$",
+      "flags": "",
+      "replace": "5시간 한도의 일부를 사용했습니다. $1분 후 완전히 초기화됩니다.",
+      "example": "You have used some of your 5-hour limit, it will fully refresh in 45 minutes."
+    },
+    {
+      "pattern": "^You have reached your weekly limit, it will fully refresh in (\\d+) days?, (\\d+) hours?\\.$",
+      "flags": "",
+      "replace": "주간 한도에 도달했습니다. $1일 $2시간 후 완전히 초기화됩니다.",
+      "example": "You have reached your weekly limit, it will fully refresh in 2 days, 4 hours."
+    },
+    {
+      "pattern": "^You have reached your 5-hour limit, it will fully refresh in (\\d+) hours?, (\\d+) minutes?\\.$",
+      "flags": "",
+      "replace": "5시간 한도에 도달했습니다. $1시간 $2분 후 완전히 초기화됩니다.",
+      "example": "You have reached your 5-hour limit, it will fully refresh in 1 hour, 30 minutes."
+    },
+    {
+      "pattern": "^Show (\\d+) breakdowns?$",
+      "flags": "i",
+      "replace": "세부 내역 $1개 표시",
+      "example": "Show 104 breakdowns"
+    },
+    {
+      "pattern": "^([\\d,]+)\\s*/\\s*([\\d,]+)\\s+tokens\\s+\\(([\\d.]+)%\\)$",
+      "flags": "",
+      "replace": "$1 / $2 토큰 ($3%)",
+      "example": "2,535 / 20,000 tokens (12.7%)"
+    },
+    {
+      "pattern": "^\\(([\\d,]+)\\s+tokens\\)\\s+([\\d.]+)%$",
+      "flags": "",
+      "replace": "($1 토큰) $2%",
+      "example": "(2,535 tokens) 12.7%"
+    },
+    {
+      "pattern": "^\\(([\\d,]+)\\s+tokens\\)$",
+      "flags": "",
+      "replace": "($1 토큰)",
+      "example": "(2,535 tokens)"
+    },
+    {
+      "pattern": "^Send feedback as\\s+(.+)$",
+      "flags": "",
+      "replace": "$1 계정으로 피드백 보내기",
+      "example": "Send feedback as user@example.com"
+    },
+    {
+      "pattern": "^Welcome back, (.+?)\\. Where should we pick up\\?$",
+      "flags": "",
+      "replace": "다시 오신 것을 환영합니다, $1님. 어디서부터 이어갈까요?",
+      "example": "Welcome back, Alex. Where should we pick up?"
+    },
+    {
+      "pattern": "^Welcome back\\. Where should we pick up\\?$",
+      "flags": "",
+      "replace": "다시 오신 것을 환영합니다. 어디서부터 이어갈까요?",
+      "example": "Welcome back. Where should we pick up?"
+    },
+    {
+      "pattern": "^Good to see you, (.+?)\\. What's next\\?$",
+      "flags": "",
+      "replace": "반갑습니다, $1님. 다음은 무엇을 할까요?",
+      "example": "Good to see you, Alex. What's next?"
+    },
+    {
+      "pattern": "^Good to see you\\. What's next\\?$",
+      "flags": "",
+      "replace": "반갑습니다. 다음은 무엇을 할까요?",
+      "example": "Good to see you. What's next?"
+    },
+    {
+      "pattern": "^Hey (.+?), what should we build today\\?$",
+      "flags": "",
+      "replace": "안녕하세요 $1님, 오늘은 무엇을 만들어 볼까요?",
+      "example": "Hey Alex, what should we build today?"
+    },
+    {
+      "pattern": "^Hey there, what should we build today\\?$",
+      "flags": "",
+      "replace": "안녕하세요, 오늘은 무엇을 만들어 볼까요?",
+      "example": "Hey there, what should we build today?"
+    },
+    {
+      "pattern": "^Manage (.+?) app settings\\.$",
+      "flags": "",
+      "replace": "$1 앱 설정을 관리합니다.",
+      "example": "Manage Antigravity app settings."
+    },
+    {
+      "pattern": "^Your (.+?) setting$",
+      "flags": "",
+      "replace": "$1 설정",
+      "example": "Your This Computer setting"
+    },
+    {
+      "pattern": "^Show (\\d+) More$",
+      "flags": "i",
+      "replace": "$1개 더 보기",
+      "example": "Show 9 More"
+    },
+    {
+      "pattern": "^(\\d+)\\s+seconds?\\s+ago$",
+      "flags": "",
+      "replace": "$1초 전",
+      "example": "5 seconds ago"
+    },
+    {
+      "pattern": "^(\\d+)\\s+minutes?\\s+ago$",
+      "flags": "",
+      "replace": "$1분 전",
+      "example": "5 minutes ago"
+    },
+    {
+      "pattern": "^(\\d+)\\s+hours?\\s+ago$",
+      "flags": "",
+      "replace": "$1시간 전",
+      "example": "2 hours ago"
+    },
+    {
+      "pattern": "^(\\d+)\\s+days?\\s+ago$",
+      "flags": "",
+      "replace": "$1일 전",
+      "example": "3 days ago"
+    },
+    {
+      "pattern": "^(\\d+)\\s+weeks?\\s+ago$",
+      "flags": "",
+      "replace": "$1주 전",
+      "example": "2 weeks ago"
+    },
+    {
+      "pattern": "^(\\d+)\\s+months?\\s+ago$",
+      "flags": "",
+      "replace": "$1개월 전",
+      "example": "2 months ago"
+    },
+    {
+      "pattern": "^(\\d+)mo$",
+      "flags": "",
+      "replace": "$1개월",
+      "example": "3mo"
+    },
+    {
+      "pattern": "^(\\d+)y$",
+      "flags": "",
+      "replace": "$1년",
+      "example": "1y"
+    },
+    {
+      "pattern": "^(\\d+)w$",
+      "flags": "",
+      "replace": "$1주",
+      "example": "2w"
+    },
+    {
+      "pattern": "^(\\d+)d$",
+      "flags": "",
+      "replace": "$1일",
+      "example": "5d"
+    },
+    {
+      "pattern": "^(\\d+)h$",
+      "flags": "",
+      "replace": "$1시간",
+      "example": "4h"
+    },
+    {
+      "pattern": "^(\\d+)m$",
+      "flags": "",
+      "replace": "$1분",
+      "example": "9m"
+    },
+    {
+      "pattern": "^(\\d+)s$",
+      "flags": "",
+      "replace": "$1초",
+      "example": "30s"
+    },
+    {
+      "pattern": "^(\\d+)\\s+days?$",
+      "flags": "",
+      "replace": "$1일",
+      "example": "14 days"
+    },
+    {
+      "pattern": "^(\\d+)\\s+hours?$",
+      "flags": "",
+      "replace": "$1시간",
+      "example": "1 hour"
+    },
+    {
+      "pattern": "^(\\d+)\\s+minutes?$",
+      "flags": "",
+      "replace": "$1분",
+      "example": "5 minutes"
+    },
+    {
+      "pattern": "^(\\d+)\\s+files?\\s+changed$",
+      "flags": "i",
+      "replace": "변경된 파일 $1개",
+      "example": "3 files changed"
+    },
+    {
+      "pattern": "^(\\d+)\\s+conversations?$",
+      "flags": "i",
+      "replace": "대화 $1개",
+      "example": "12 conversations"
+    },
+    {
+      "pattern": "^(\\d+)\\s+running$",
+      "flags": "i",
+      "replace": "$1개 실행 중",
+      "example": "2 running"
+    },
+    {
+      "pattern": "^(\\d+)\\s+selected$",
+      "flags": "i",
+      "replace": "$1개 선택됨",
+      "example": "4 selected"
+    },
+    {
+      "pattern": "^(\\d+)\\s+Drafts?$",
+      "flags": "",
+      "replace": "임시 저장 $1개",
+      "example": "2 Drafts"
+    },
+    {
+      "pattern": "^(\\d+)\\s+items?$",
+      "flags": "i",
+      "replace": "항목 $1개",
+      "example": "5 items"
+    },
+    {
+      "pattern": "^(\\d+)\\s+results?$",
+      "flags": "i",
+      "replace": "결과 $1개",
+      "example": "8 results"
+    },
+    {
+      "pattern": "^(\\d+)\\s+comments?$",
+      "flags": "i",
+      "replace": "댓글 $1개",
+      "example": "3 comments"
+    },
+    {
+      "pattern": "^(\\d+)\\s+repl(?:y|ies)$",
+      "flags": "i",
+      "replace": "답글 $1개",
+      "example": "4 replies"
+    },
+    {
+      "pattern": "^(\\d+)\\s+attachments?$",
+      "flags": "i",
+      "replace": "첨부 파일 $1개",
+      "example": "2 attachments"
+    },
+    {
+      "pattern": "^(\\d+)\\s+tools?$",
+      "flags": "i",
+      "replace": "도구 $1개",
+      "example": "7 tools"
+    },
+    {
+      "pattern": "^(\\d+)\\s+servers?$",
+      "flags": "i",
+      "replace": "서버 $1개",
+      "example": "3 servers"
+    },
+    {
+      "pattern": "^(\\d+)\\s+errors?$",
+      "flags": "i",
+      "replace": "오류 $1개",
+      "example": "2 errors"
+    },
+    {
+      "pattern": "^(\\d+)\\s+warnings?$",
+      "flags": "i",
+      "replace": "경고 $1개",
+      "example": "2 warnings"
+    },
+    {
+      "pattern": "^(\\d+)\\s+hidden\\s+hosts?$",
+      "flags": "i",
+      "replace": "숨겨진 호스트 $1개",
+      "example": "3 hidden hosts"
+    },
+    {
+      "pattern": "^(\\d+)-hour\\s+usage\\s+limit\\s+reached$",
+      "flags": "i",
+      "replace": "$1시간 사용 한도에 도달했습니다",
+      "example": "5-hour usage limit reached"
+    },
+    {
+      "pattern": "^Version\\s+([\\w.-]+)$",
+      "flags": "",
+      "replace": "버전 $1",
+      "example": "Version 2.39.0"
+    },
+    {
+      "pattern": "^Update\\s+available\\s*\\(([^)]+)\\)$",
+      "flags": "i",
+      "replace": "업데이트 가능 ($1)",
+      "example": "Update available (2.40.0)"
+    },
+    {
+      "pattern": "^Delete\\s+\"([^\"]+)\"\\?$",
+      "flags": "",
+      "replace": "\"$1\"을(를) 삭제하시겠습니까?",
+      "example": "Delete \"My Project\"?"
+    },
+    {
+      "pattern": "^Remove\\s+\"([^\"]+)\"\\?$",
+      "flags": "",
+      "replace": "\"$1\"을(를) 제거하시겠습니까?",
+      "example": "Remove \"server\"?"
+    },
+    {
+      "pattern": "^Connecting\\s+to\\s+(.+?)\\.{0,3}$",
+      "flags": "",
+      "replace": "$1에 연결 중...",
+      "example": "Connecting to server..."
+    },
+    {
+      "pattern": "^Connected\\s+to\\s+(.+)$",
+      "flags": "",
+      "replace": "$1에 연결됨",
+      "example": "Connected to server"
+    },
+    {
+      "pattern": "^Search\\s+(.+?)\\.{0,3}$",
+      "flags": "",
+      "replace": "$1 검색...",
+      "example": "Search projects..."
+    },
+    {
+      "pattern": "^Show\\s+(\\d+)\\s+earlier\\s+steps?$",
+      "flags": "i",
+      "replace": "이전 단계 $1개 표시",
+      "example": "Show 3 earlier steps"
+    },
+    {
+      "pattern": "^Show\\s+all\\s+\\((\\d+)\\)$",
+      "flags": "i",
+      "replace": "모두 표시 ($1)",
+      "example": "Show all (12)"
+    },
+    {
+      "pattern": "^See\\s+all\\s+\\((\\d+)\\)$",
+      "flags": "i",
+      "replace": "모두 보기 ($1)",
+      "example": "See all (12)"
+    },
+    {
+      "pattern": "^Resume\\s+(\\d+)\\s+comment\\s+drafts?$",
+      "flags": "i",
+      "replace": "댓글 초안 $1개 이어서 작성",
+      "example": "Resume 2 comment drafts"
+    }
+  ]
+}
