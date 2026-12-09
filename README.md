@@ -185,6 +185,11 @@ A. 네. `<pre>`, `<code>`, 에디터, 터미널, 사용자/에이전트 메시�
 
 `antigravity-ko` (CLI: `agy-ko`) is a zero-dependency, non-invasive Korean localization pack for Google Antigravity 2.0. Instead of patching signed `app.asar` or native binaries—which breaks Apple notarization, TCC permissions, and auto-updates—it launches Antigravity with `--remote-debugging-port=0` and attaches a React-safe DOM translation engine over loopback CDP (`127.0.0.1`). Existing translations survive Antigravity updates automatically, and new strings can be extracted from the installed binary at any time via `npm run extract`.
 
+## 고지 및 보안 안내 (Disclaimer & Security)
+
+- **비공식 프로젝트 및 상표권**: 이 프로젝트는 Google과 제휴·후원 관계가 없는 비공식 커뮤니티 프로젝트이며, `Google` 및 `Antigravity` 명칭과 상표권은 Google LLC에 귀속됩니다. 원본 앱 바이너리를 수정·재배포하지 않으며 MIT 라이선스(AS-IS) 조건하에 사용자 본인 책임으로 사용합니다.
+- **보안 참고 (`--remote-debugging-port`)**: CDP 디버깅 포트는 외부 네트워크가 아닌 로컬 루프백(`127.0.0.1`)에만 바인딩되지만, 같은 OS 계정으로 실행 중인 다른 로컬 프로세스가 접근할 수 있습니다. 보안 정책이 엄격한 기업·공용 환경에서는 사용 전 보안 규정을 확인해 주세요.
+
 ## License
 
 [MIT](LICENSE)
