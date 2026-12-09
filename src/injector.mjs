@@ -4,27 +4,79 @@ import {
   PROJECT_ROOT,
   getCustomLocalePath,
   getDefaultLocalesDir,
+  getSyncedLocalesDir,
 } from './paths.mjs';
+
+function readPreferredJson(bundledPath, syncedPath, fallback, isValid) {
+  if (syncedPath && fs.existsSync(syncedPath)) {
+    try {
+      const bundledExists = fs.existsSync(bundledPath);
+      const useSynced =
+        !bundledExists || fs.statSync(syncedPath).mtimeMs > fs.statSync(bundledPath).mtimeMs;
+      if (useSynced) {
+        const parsed = JSON.parse(fs.readFileSync(syncedPath, 'utf8'));
+        if (isValid(parsed)) {
+          return { data: parsed, fromSynced: true };
+        }
+      }
+    } catch {
+      // Fall back to bundled locale if synced file is unreadable or malformed.
+    }
+  }
+
+  if (bundledPath && fs.existsSync(bundledPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(bundledPath, 'utf8'));
+      if (isValid(parsed)) {
+        return { data: parsed, fromSynced: false };
+      }
+    } catch {
+      // ignore malformed bundled fallback
+    }
+  }
+
+  return { data: fallback, fromSynced: false };
+}
 
 /**
  * Load ko.json, patterns.json, and optional ~/.agy-ko/custom.json overrides.
- * @param {{ localesDir?: string, customPath?: string }} [opts]
+ * Prefers newer validated synced-locales/ over bundled locales/, while always
+ * applying custom.json overrides last.
+ *
+ * @param {{ localesDir?: string, syncedLocalesDir?: string | null, customPath?: string }} [opts]
  */
 export function loadLocaleBundle(opts = {}) {
   const localesDir = opts.localesDir || getDefaultLocalesDir();
+  const syncedDir =
+    opts.syncedLocalesDir !== undefined
+      ? opts.syncedLocalesDir
+      : opts.localesDir
+        ? null
+        : getSyncedLocalesDir();
   const customPath = opts.customPath || getCustomLocalePath();
 
-  const koPath = path.join(localesDir, 'ko.json');
-  const patternsPath = path.join(localesDir, 'patterns.json');
+  const koBundledPath = path.join(localesDir, 'ko.json');
+  const koSyncedPath = syncedDir ? path.join(syncedDir, 'ko.json') : null;
+  const patternsBundledPath = path.join(localesDir, 'patterns.json');
+  const patternsSyncedPath = syncedDir ? path.join(syncedDir, 'patterns.json') : null;
   const pkgPath = path.join(PROJECT_ROOT, 'package.json');
 
-  const koData = fs.existsSync(koPath)
-    ? JSON.parse(fs.readFileSync(koPath, 'utf8'))
-    : { strings: {}, _meta: {} };
+  const koRes = readPreferredJson(
+    koBundledPath,
+    koSyncedPath,
+    { strings: {}, _meta: {} },
+    (d) => Boolean(d && typeof d === 'object' && !Array.isArray(d) && d.strings && typeof d.strings === 'object' && !Array.isArray(d.strings)),
+  );
 
-  const patternsData = fs.existsSync(patternsPath)
-    ? JSON.parse(fs.readFileSync(patternsPath, 'utf8'))
-    : { patterns: [] };
+  const patternsRes = readPreferredJson(
+    patternsBundledPath,
+    patternsSyncedPath,
+    { patterns: [] },
+    (d) => Boolean(Array.isArray(d) || (d && typeof d === 'object' && Array.isArray(d.patterns))),
+  );
+
+  const koData = koRes.data;
+  const patternsData = patternsRes.data;
 
   const mergedStrings = { ...(koData.strings || {}) };
   let mergedPatterns = Array.isArray(patternsData)
@@ -64,6 +116,7 @@ export function loadLocaleBundle(opts = {}) {
 
   return {
     version,
+    source: koRes.fromSynced || patternsRes.fromSynced ? 'synced' : 'bundled',
     meta: koData._meta || {},
     strings: mergedStrings,
     patterns: mergedPatterns,
@@ -76,8 +129,8 @@ export function loadLocaleBundle(opts = {}) {
 /**
  * Build the self-contained browser JS script for CDP Runtime.evaluate and
  * Page.addScriptToEvaluateOnNewDocument.
- * @param {{ localesDir?: string, customPath?: string, collectMissing?: boolean }} [opts]
- * @returns {{ source: string, stats: { version: string, stringCount: number, patternCount: number, customStringCount: number } }}
+ * @param {{ localesDir?: string, syncedLocalesDir?: string | null, customPath?: string, collectMissing?: boolean }} [opts]
+ * @returns {{ source: string, stats: { version: string, source: string, stringCount: number, patternCount: number, customStringCount: number } }}
  */
 export function buildInjectionScript(opts = {}) {
   const bundle = loadLocaleBundle(opts);
@@ -97,6 +150,7 @@ export function buildInjectionScript(opts = {}) {
     source,
     stats: {
       version: bundle.version,
+      source: bundle.source,
       stringCount: bundle.stringCount,
       patternCount: bundle.patternCount,
       customStringCount: bundle.customStringCount,

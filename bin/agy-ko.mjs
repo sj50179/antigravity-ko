@@ -10,6 +10,12 @@ import {
 } from '../src/bridge.mjs';
 import { loadLocaleBundle } from '../src/injector.mjs';
 import {
+  clearSyncedLocales,
+  isAutoSyncEnabled,
+  readSyncState,
+  syncLocales,
+} from '../src/locale-sync.mjs';
+import {
   PROJECT_ROOT,
   detectAntigravityExecutable,
   detectAntigravityVersion,
@@ -482,11 +488,25 @@ async function cmdStatus() {
   const watcher = readRunningWatcherInfo();
   const svc = getServiceStatus();
   const customPath = getCustomLocalePath();
+  const syncState = readSyncState();
+  const autoSyncOn = isAutoSyncEnabled();
+  const sourceLabel = bundle.source === 'synced' ? '자동 동기화 사전' : '내장 기본 사전';
+
+  const formatSyncTime = (ms) => {
+    const n = Number(ms);
+    return Number.isFinite(n) && n > 0 ? new Date(n).toLocaleString('ko-KR') : null;
+  };
+  const lastChecked = formatSyncTime(syncState?.lastCheckedAt);
+  const lastUpdated = formatSyncTime(syncState?.lastUpdatedAt);
+  let syncSummary = autoSyncOn ? '활성 (24시간 주기)' : '비활성 (AGY_KO_AUTO_SYNC=0)';
+  if (lastChecked) syncSummary += `, 최근 확인: ${lastChecked}`;
+  if (lastUpdated) syncSummary += `, 최근 갱신: ${lastUpdated}`;
 
   console.log(`antigravity-ko (CLI: agy-ko) v${cliVersion}`);
   console.log(`  Antigravity 앱   : ${exePath ? `${exePath} (v${appVersion || 'unknown'})` : '설치되지 않음'}`);
   console.log(`  Language Server  : ${lsBinary || '찾을 수 없음'}`);
-  console.log(`  번역 사전        : ${bundle.stringCount}개 문구, ${bundle.patternCount}개 패턴 (사용자 재정의 ${bundle.customStringCount}개)`);
+  console.log(`  번역 사전        : ${bundle.stringCount}개 문구, ${bundle.patternCount}개 패턴 (${sourceLabel}, 사용자 재정의 ${bundle.customStringCount}개)`);
+  console.log(`  사전 자동 동기화 : ${syncSummary}`);
   console.log(`  사용자 재정의    : ${customPath}${fs.existsSync(customPath) ? ' (적용됨)' : ' (없음)'}`);
   console.log(`  앱 실행 상태     : ${appRunning ? '실행 중' : '종료됨'}`);
   console.log(`  CDP 디버깅 포트  : ${cdpAlive ? `활성 (127.0.0.1:${activeInfo.port})` : '비활성'}`);
@@ -511,7 +531,29 @@ function cmdExtract(args) {
   console.log(`  미번역 항목 : ${res.missingCount} -> ${res.outPath}`);
 }
 
-function cmdUpdate() {
+async function cmdSync() {
+  console.log('[agy-ko] GitHub에서 최신 한국어 사전을 확인하는 중...');
+  const res = await syncLocales({ force: true });
+  if (res.status === 'updated') {
+    console.log(
+      `[agy-ko] 최신 사전을 검증 후 적용했습니다 (${res.stringCount}개 문구, ${res.patternCount}개 패턴).`,
+    );
+    return;
+  }
+  if (res.status === 'up-to-date') {
+    console.log('[agy-ko] 이미 최신 번역 사전을 사용 중입니다.');
+    return;
+  }
+  console.error(`[agy-ko] 사전 동기화에 실패했습니다: ${res.error}`);
+  if (Array.isArray(res.errors) && res.errors.length > 0) {
+    for (const msg of res.errors.slice(0, 5)) {
+      console.error(`  - ${msg}`);
+    }
+  }
+  process.exit(1);
+}
+
+async function cmdUpdate() {
   if (fs.existsSync(path.join(PROJECT_ROOT, '.git'))) {
     console.log(`[agy-ko] Git 저장소 업데이트 중 (${PROJECT_ROOT})...`);
     const res = spawnSync('git', ['-C', PROJECT_ROOT, 'pull', '--ff-only'], {
@@ -520,12 +562,15 @@ function cmdUpdate() {
     if (res.status !== 0) {
       process.exit(res.status || 1);
     }
+    clearSyncedLocales();
     console.log('[agy-ko] 업데이트가 완료되었습니다.');
     return;
   }
 
+  console.log('[agy-ko] 비-Git 설치본입니다. 최신 한국어 사전을 바로 내려받아 갱신합니다...');
+  await cmdSync();
   console.log(
-    '[agy-ko] Git 설치본이 아닙니다. 최신 설치 스크립트를 다시 실행해 업데이트하세요.\n' +
+    '  참고: CLI 실행 코드까지 함께 업데이트하려면 원라인 설치 명령을 다시 실행하세요.\n' +
       '  ~/.agy-ko/custom.json 사용자 번역 파일은 그대로 보존됩니다.',
   );
 }
@@ -543,10 +588,14 @@ function printHelp() {
   agy-ko service <subcmd>       백그라운드 자동 감시 서비스 관리 (install|uninstall|status|start|stop)
   agy-ko attach                 원격 디버깅 포트로 실행 중인 Antigravity에 연결
   agy-ko stop                   실행 중인 agy-ko 브리지/워처 프로세스 종료
-  agy-ko status                 설치 정보, 번역 수, 앱/브리지/서비스 상태 확인
+  agy-ko status                 설치 정보, 번역 수, 앱/브리지/서비스/동기화 상태 확인
+  agy-ko sync                   GitHub에서 최신 한국어 사전(ko.json/patterns.json) 즉시 동기화
   agy-ko extract [--out]        설치된 Antigravity에서 새 UI 문자열 추출
   agy-ko update                 antigravity-ko 최신 번역/코드로 업데이트
   agy-ko help                   도움말 표시
+
+환경 변수:
+  AGY_KO_AUTO_SYNC=0            하루 1회 사전 자동 동기화 비활성화
 
 실행 중 한/영 실시간 전환 단축키:
   macOS   : Cmd + Option + Shift + K
@@ -582,11 +631,14 @@ async function main() {
     case 'status':
       await cmdStatus();
       break;
+    case 'sync':
+      await cmdSync();
+      break;
     case 'extract':
       cmdExtract(rest);
       break;
     case 'update':
-      cmdUpdate();
+      await cmdUpdate();
       break;
     case 'help':
     case '--help':

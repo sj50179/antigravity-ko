@@ -5,6 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CdpClient } from './cdp-client.mjs';
 import { buildInjectionScript } from './injector.mjs';
+import { syncLocalesIfDue } from './locale-sync.mjs';
 import {
   getAgyKoHome,
   getBridgeLogPath,
@@ -12,6 +13,7 @@ import {
   getCustomLocalePath,
   getDefaultLocalesDir,
   getDevToolsActivePortPath,
+  getSyncedLocalesDir,
 } from './paths.mjs';
 
 const HUB_URL_RE = /^https?:\/\/(127\.0\.0\.1|localhost):\d+(\/|$)/;
@@ -147,6 +149,7 @@ export async function startBridge(opts = {}) {
 
   let bundle = buildInjectionScript({
     localesDir: opts.localesDir,
+    syncedLocalesDir: opts.syncedLocalesDir,
     customPath: opts.customPath,
     collectMissing: Boolean(opts.collectMissing),
   });
@@ -262,6 +265,7 @@ export async function startBridge(opts = {}) {
       try {
         bundle = buildInjectionScript({
           localesDir: opts.localesDir,
+          syncedLocalesDir: opts.syncedLocalesDir,
           customPath: opts.customPath,
           collectMissing: Boolean(opts.collectMissing),
         });
@@ -276,6 +280,12 @@ export async function startBridge(opts = {}) {
   };
 
   const localesDir = opts.localesDir || getDefaultLocalesDir();
+  const syncedDir =
+    opts.syncedLocalesDir !== undefined
+      ? opts.syncedLocalesDir
+      : opts.localesDir
+        ? null
+        : getSyncedLocalesDir();
   const watchTargets = [
     path.join(localesDir, 'ko.json'),
     path.join(localesDir, 'patterns.json'),
@@ -291,7 +301,59 @@ export async function startBridge(opts = {}) {
     }
   }
 
+  let syncedDirWatched = false;
+  const ensureSyncedDirWatch = () => {
+    if (syncedDirWatched || !syncedDir || !fs.existsSync(syncedDir)) return;
+    try {
+      const w = fs.watch(syncedDir, (_, filename) => {
+        if (!filename || filename === 'ko.json' || filename === 'patterns.json') {
+          scheduleHotReload();
+        }
+      });
+      watchers.push(w);
+      syncedDirWatched = true;
+    } catch {
+      // ignore watch failures
+    }
+  };
+  ensureSyncedDirWatch();
+
+  let syncTimer = null;
+  let syncInFlight = false;
+  const runAutoSync = async () => {
+    if (syncInFlight || opts.disableAutoSync) return;
+    syncInFlight = true;
+    try {
+      const res = await syncLocalesIfDue({
+        localesDir: opts.localesDir,
+        ...(syncedDir ? { syncedDir } : {}),
+      });
+      if (res.status === 'updated') {
+        logLine(`Auto-synced dictionary (${res.stringCount} strings, ${res.patternCount} patterns); reloading targets.`);
+        ensureSyncedDirWatch();
+        scheduleHotReload();
+      } else if (res.status === 'error') {
+        logLine(`Dictionary auto-sync failed (keeping existing dictionary): ${res.error}`);
+      }
+    } catch (err) {
+      logLine(`Dictionary auto-sync error: ${err.message}`);
+    } finally {
+      syncInFlight = false;
+    }
+  };
+
+  if (!opts.disableAutoSync) {
+    void runAutoSync();
+    syncTimer = setInterval(() => {
+      void runAutoSync();
+    }, 6 * 60 * 60 * 1000);
+    if (typeof syncTimer.unref === 'function') {
+      syncTimer.unref();
+    }
+  }
+
   const shutdown = () => {
+    if (syncTimer) clearInterval(syncTimer);
     for (const w of watchers) {
       try {
         w.close();
@@ -309,6 +371,7 @@ export async function startBridge(opts = {}) {
 
   client.on('close', () => {
     logLine('Antigravity closed; exiting bridge.');
+    if (syncTimer) clearInterval(syncTimer);
     for (const w of watchers) {
       try {
         w.close();

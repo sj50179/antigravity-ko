@@ -17,6 +17,7 @@
 - **보호 영역 분리**: 사용자 프롬프트, AI 응답 본문, 코드 블록(`<pre>`/`<code>`), 터미널(`.xterm`), 파일 트리의 파일명 등은 번역하지 않고 원문 그대로 유지합니다.
 - **실시간 한/영 전환**: 실행 중 언제든 단축키로 한국어 ↔ 영어를 즉시 전환할 수 있습니다.
 - **사용자 정의 번역 지원**: `~/.agy-ko/custom.json`에 나만의 용어 번역을 추가하면 업데이트 후에도 유지됩니다.
+- **하루 1회 사전 자동 동기화**: Antigravity 실행 시 하루 1회 GitHub에서 최신 사전(`locales/ko.json`, `locales/patterns.json`)만 스키마·보안 검증 후 안전하게 자동 갱신합니다(실행 코드는 자동 변경하지 않음, `AGY_KO_AUTO_SYNC=0`으로 비활성화 가능).
 - **폭넓은 UI 번역 커버리지**: Antigravity v2.39.0 기준 **2,802개 UI 문구** 및 **107개 동적 패턴**(설정·권한·사용량 팝오버·모델 툴팁·작업 시간/푸터 등)을 지원합니다.
 
 ---
@@ -86,13 +87,14 @@ agy-ko service status     # 백그라운드 자동 감시 서비스 상태 확�
 agy-ko service start|stop # 자동 감시 서비스 시작 / 중지
 agy-ko service uninstall  # 자동 감시 서비스만 해제 (CLI는 유지)
 agy-ko attach             # --remote-debugging-port 로 실행 중인 앱에 연결
-agy-ko status             # 설치된 앱 버전, 사전 크기, 브리지/서비스 상태 확인
-agy-ko stop               # 실행 중인 한국어 브리지/워처 종료
-agy-ko extract            # 새 Antigravity 버전에서 미번역 문자열 추출
-agy-ko update             # antigravity-ko 최신 버전으로 업데이트
+agy-ko status                 # 설치된 앱 버전, 사전 크기, 브리지/서비스/동기화 상태 확인
+agy-ko sync                   # GitHub에서 최신 한국어 사전 즉시 동기화
+agy-ko stop                   # 실행 중인 한국어 브리지/워처 종료
+agy-ko extract                # 새 Antigravity 버전에서 미번역 문자열 추출
+agy-ko update                 # antigravity-ko 최신 버전으로 업데이트
 ```
 
-> **업데이트 참고**: Git 기반 설치본은 `agy-ko update`로 바로 업데이트됩니다. Windows(`install.ps1`)나 `git` 없는 환경에서 설치한 경우 원라인 설치 명령을 다시 실행하면 최신 버전으로 업데이트되며, `custom.json`은 그대로 보존됩니다.
+> **업데이트 참고**: Git 기반 설치본은 `agy-ko update`로 코드와 사전이 함께 업데이트되며, Windows(`install.ps1`)나 비-Git 설치본에서도 `agy-ko sync` 또는 `agy-ko update`로 최신 사전을 즉시 내려받을 수 있습니다. 전체 CLI 스크립트까지 갱신할 때는 원라인 설치 명령을 다시 실행하면 되며 `custom.json`은 그대로 보존됩니다.
 
 ### 3. 실시간 한/영 전환 단축키
 
@@ -167,7 +169,7 @@ agy-ko launch --restart --collect-missing
 
 **Q. Antigravity가 업데이트되면 패치를 다시 설치해야 하나요?**
 
-A. 아니요. 자동 감시 서비스(또는 `agy-ko launch`)를 사용하면 새 버전의 Antigravity에서도 기존 번역이 즉시 그대로 적용됩니다. 새 버전에 새로 추가된 버튼/메뉴만 나중에 `agy-ko update`로 최신 사전을 받아오면 됩니다.
+A. 아니요. 자동 감시 서비스(또는 `agy-ko launch`)를 사용하면 새 버전의 Antigravity에서도 기존 번역이 즉시 그대로 적용됩니다. GitHub에 새 번역이 추가되면 하루 1회 자동으로 최신 사전을 받아오며, 즉시 받으려면 `agy-ko sync`(또는 `agy-ko update`)를 실행하면 됩니다.
 
 **Q. Node.js를 꼭 따로 설치해야 하나요?**
 

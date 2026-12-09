@@ -5,3 +5,4 @@ locales/missing.json
 *.pid
 custom.json
 .agy-ko-tmp/
+synced-locales/
