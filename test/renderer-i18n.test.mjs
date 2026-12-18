@@ -526,3 +526,55 @@ test('translates agent footer timestamps, work durations, usage popover, and mod
   assert.equal(uiNodes[12].nodeValue, '/btw 및 이 턴 이후에 보낸 메시지에 적용됩니다');
   assert.equal(uiNodes[13].nodeValue, '이 턴 이후에 보낸 메시지에 적용됩니다');
 });
+
+test('translates Side Panel, Plan, Network Secret, and Environment Variable modal strings & placeholders', () => {
+  const ko = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'locales', 'ko.json'), 'utf8'));
+  const patterns = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'locales', 'patterns.json'), 'utf8'));
+  const env = createMockEnv();
+  const installAgyKo = loadInstaller();
+
+  const labels = [
+    'Floating chat input',
+    'Show a floating input bar at the bottom when the side panel is maximized.',
+    'You are subscribed to the best Google AI plan.',
+    'At least one host is required (comma-separated). Leaving this empty does not allow all hosts.',
+    'Your environment gets a fake placeholder value under this name. The proxy swaps in the real secret only on requests to allowed hosts.',
+    'Add Environment Variable',
+    'Code in the environment can read this value directly. Use Network Secrets for API keys instead.',
+    'Key',
+  ];
+
+  const textNodes = labels.map((s) => {
+    const el = new MockElement('span');
+    const txt = new MockText(s);
+    el.appendChild(txt);
+    env.root.appendChild(el);
+    return txt;
+  });
+
+  const secretInput = new MockElement('input', { placeholder: 'e.g. Service API Key' });
+  const envInput = new MockElement('input', { placeholder: 'e.g. App Environment' });
+  const valueTextarea = new MockElement('textarea', {
+    placeholder: 'Enter value (hidden after saving; multiline supported)',
+  });
+  env.root.appendChild(secretInput);
+  env.root.appendChild(envInput);
+  env.root.appendChild(valueTextarea);
+
+  installAgyKo(env.win, env.doc, {
+    strings: ko.strings,
+    patterns: patterns.patterns,
+  });
+
+  assert.equal(textNodes[0].nodeValue, '플로팅 채팅 입력');
+  assert.equal(textNodes[1].nodeValue, '사이드 패널이 최대화되었을 때 하단에 플로팅 입력창을 표시합니다.');
+  assert.equal(textNodes[2].nodeValue, '최상위 Google AI 요금제를 구독 중입니다.');
+  assert.equal(textNodes[5].nodeValue, '환경 변수 추가');
+  assert.equal(textNodes[7].nodeValue, '키');
+  assert.equal(secretInput.getAttribute('placeholder'), '예: 서비스 API 키');
+  assert.equal(envInput.getAttribute('placeholder'), '예: 앱 환경');
+  assert.equal(
+    valueTextarea.getAttribute('placeholder'),
+    '값을 입력하세요 (저장 후 숨겨짐, 여러 줄 지원)',
+  );
+});
