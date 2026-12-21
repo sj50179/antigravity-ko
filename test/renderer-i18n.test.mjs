@@ -578,3 +578,53 @@ test('translates Side Panel, Plan, Network Secret, and Environment Variable moda
     '값을 입력하세요 (저장 후 숨겨짐, 여러 줄 지원)',
   );
 });
+
+test('keeps lowercase slash command names literal while translating their descriptions and Title Case headings', () => {
+  const ko = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'locales', 'ko.json'), 'utf8'));
+  const patterns = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'locales', 'patterns.json'), 'utf8'));
+  const env = createMockEnv();
+  const installAgyKo = loadInstaller();
+
+  const items = [
+    'goal',
+    'schedule',
+    'browser',
+    'plan',
+    'Plan',
+    'Browser',
+    'Run until the specified goal is completely finished.',
+    'Compact the conversation now (summarize history to free up the context window).',
+    'Run an instruction on a recurring schedule or as a one-time timer.',
+    'Invoke a browser agent for web tasks.',
+    'Plan carefully before executing a task.',
+    'Interview me to align on a plan.',
+    'Invoke a team of agents to autonomously tackle large projects.',
+  ];
+
+  const nodes = items.map((s) => {
+    const el = new MockElement('span');
+    const txt = new MockText(s);
+    el.appendChild(txt);
+    env.root.appendChild(el);
+    return txt;
+  });
+
+  installAgyKo(env.win, env.doc, {
+    strings: ko.strings,
+    patterns: patterns.patterns,
+  });
+
+  assert.equal(nodes[0].nodeValue, 'goal');
+  assert.equal(nodes[1].nodeValue, 'schedule');
+  assert.equal(nodes[2].nodeValue, 'browser');
+  assert.equal(nodes[3].nodeValue, 'plan');
+  assert.equal(nodes[4].nodeValue, '계획');
+  assert.equal(nodes[5].nodeValue, '브라우저');
+  assert.equal(nodes[6].nodeValue, '지정된 목표가 완전히 끝날 때까지 실행합니다.');
+  assert.equal(nodes[7].nodeValue, '지금 대화를 압축합니다(이전 기록을 요약해 컨텍스트 창을 확보합니다).');
+  assert.equal(nodes[8].nodeValue, '반복 일정 또는 일회성 타이머로 지침을 실행합니다.');
+  assert.equal(nodes[9].nodeValue, '웹 작업을 위해 브라우저 에이전트를 호출합니다.');
+  assert.equal(nodes[10].nodeValue, '작업을 실행하기 전에 신중하게 계획을 세웁니다.');
+  assert.equal(nodes[11].nodeValue, '계획을 조율하기 위해 나에게 질문(인터뷰)합니다.');
+  assert.equal(nodes[12].nodeValue, '대규모 프로젝트를 자율적으로 처리할 에이전트 팀을 호출합니다.');
+});

@@ -175,6 +175,11 @@ function installAgyKo(win, doc, config) {
   function lookupDictionary(text) {
     const exact = exactMap.get(text);
     if (exact !== undefined) return exact;
+    // Skip case-insensitive fallback for single all-lowercase identifiers/slash commands
+    // (e.g. "goal", "schedule", "browser", "plan") so /command names stay literal.
+    if (/^[a-z][a-z0-9_-]*$/.test(text)) {
+      return null;
+    }
     if (text.length >= 3 && !(text.length <= 4 && /^[A-Z0-9]+$/.test(text))) {
       const lowered = lowerMap.get(text.toLowerCase());
       if (lowered !== undefined) return lowered;
