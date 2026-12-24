@@ -165,7 +165,7 @@ function installAgyKo(win, doc, config) {
   loadDictionary(cfg.strings || {}, cfg.patterns || []);
 
   function isSkippableCore(core) {
-    if (!core || core.length > 400) return true;
+    if (!core || core.length > 800) return true;
     if (/[\uAC00-\uD7A3]/.test(core)) return true;
     if (!/[A-Za-z]/.test(core)) return true;
     if (/^([a-z][a-z0-9+.-]*:\/\/|\/|~\/|\.\.?\/)/i.test(core)) return true;

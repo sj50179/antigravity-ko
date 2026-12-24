@@ -628,3 +628,39 @@ test('keeps lowercase slash command names literal while translating their descri
   assert.equal(nodes[11].nodeValue, '계획을 조율하기 위해 나에게 질문(인터뷰)합니다.');
   assert.equal(nodes[12].nodeValue, '대규모 프로젝트를 자율적으로 처리할 에이전트 팀을 호출합니다.');
 });
+
+test('translates built-in Antigravity skill descriptions (including >400 char entries) and /boost', () => {
+  const ko = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'locales', 'ko.json'), 'utf8'));
+  const patterns = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'locales', 'patterns.json'), 'utf8'));
+  const env = createMockEnv();
+  const installAgyKo = loadInstaller();
+
+  const items = [
+    'boost',
+    'Invoke the Boost multi-agent orchestrator for complex tasks.',
+    'automation',
+    'mcp-app-development',
+    'plugin',
+    'How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don\'t use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.',
+  ];
+
+  const nodes = items.map((s) => {
+    const el = new MockElement('span');
+    const txt = new MockText(s);
+    el.appendChild(txt);
+    env.root.appendChild(el);
+    return txt;
+  });
+
+  installAgyKo(env.win, env.doc, {
+    strings: ko.strings,
+    patterns: patterns.patterns,
+  });
+
+  assert.equal(nodes[0].nodeValue, 'boost');
+  assert.equal(nodes[1].nodeValue, '복잡한 작업을 위해 Boost 멀티 에이전트 오케스트레이터를 호출합니다.');
+  assert.equal(nodes[2].nodeValue, 'automation');
+  assert.equal(nodes[3].nodeValue, 'mcp-app-development');
+  assert.equal(nodes[4].nodeValue, 'plugin');
+  assert.match(nodes[5].nodeValue, /^플러그인\(스킬·에이전트·규칙·MCP 서버·훅 묶음\)/);
+});
