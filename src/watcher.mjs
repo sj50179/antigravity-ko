@@ -17,6 +17,7 @@ import {
   getWatcherLogPath,
   getWatcherPidPath,
 } from './paths.mjs';
+import { checkSelfUpdateIfDue } from './self-update.mjs';
 
 /**
  * Parse `ps -ax -o pid=,command=` lines (or Windows process JSON list) into
@@ -319,6 +320,7 @@ export async function startWatcher(opts = {}) {
 
   const shutdown = () => {
     running = false;
+    if (updateTimer) clearInterval(updateTimer);
     if (activeBridge?.child && activeBridge.child.exitCode === null) {
       try {
         activeBridge.child.kill('SIGTERM');
@@ -329,6 +331,44 @@ export async function startWatcher(opts = {}) {
     cleanupPid();
     process.exit(0);
   };
+
+  let updateTimer = null;
+  let selfUpdateInFlight = false;
+  const runSelfUpdateCheck = async () => {
+    if (selfUpdateInFlight || opts.disableAutoUpdate) return;
+    selfUpdateInFlight = true;
+    try {
+      const res = await checkSelfUpdateIfDue();
+      if (res.status === 'updated') {
+        logLine(
+          `Auto-updated antigravity-ko (${res.version || 'latest'}, ${res.commitSha ? res.commitSha.slice(0, 7) : 'ok'}); restarting bridge to apply.`,
+        );
+        if (activeBridge?.child && activeBridge.child.exitCode === null) {
+          try {
+            activeBridge.child.kill('SIGTERM');
+          } catch {
+            // ignore
+          }
+        }
+      } else if (res.status === 'error') {
+        logLine(`Self-update check failed (keeping current version): ${res.error}`);
+      }
+    } catch (err) {
+      logLine(`Self-update check error: ${err.message}`);
+    } finally {
+      selfUpdateInFlight = false;
+    }
+  };
+
+  if (!opts.disableAutoUpdate) {
+    void runSelfUpdateCheck();
+    updateTimer = setInterval(() => {
+      void runSelfUpdateCheck();
+    }, 6 * 60 * 60 * 1000);
+    if (typeof updateTimer.unref === 'function') {
+      updateTimer.unref();
+    }
+  }
 
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);

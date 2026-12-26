@@ -68,6 +68,10 @@ export function getLocaleSyncStatePath() {
   return path.join(getSyncedLocalesDir(), 'sync-state.json');
 }
 
+export function getUpdateStatePath() {
+  return path.join(getAgyKoHome(), 'update-state.json');
+}
+
 /**
  * Resolve Antigravity Electron userData directory across platforms.
  * Matches Electron app.getPath('userData') for productName "Antigravity".

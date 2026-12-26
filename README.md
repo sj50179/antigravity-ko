@@ -12,7 +12,7 @@
 - **무손상 · 업데이트 내성**: `app.asar`나 앱 바이너리를 변조하지 않아 OS 코드 서명·권한과 자동 업데이트가 그대로 유지됩니다.
 - **추가 런처 앱 없음**: 별도의 복제 앱이나 바로가기를 만들지 않습니다. 백그라운드 감시 서비스가 평소처럼 실행하는 원본 `Antigravity`를 자동 감지해 연결합니다.
 - **안전한 실시간 번역**: React DOM 구조를 깨뜨리지 않고 UI 텍스트만 제자리 치환하며, 프롬프트·AI 응답 본문·코드 블록·터미널·파일명은 번역하지 않습니다.
-- **하루 1회 사전 자동 동기화**: 하루 1회 GitHub에서 `ko.json`·`patterns.json`만 스키마·보안 검증 후 자동 갱신합니다(실행 코드 자동 변경 없음, `AGY_KO_AUTO_SYNC=0`으로 비활성화 가능).
+- **하루 1회 자동 업데이트**: 하루 1회 GitHub에서 최신 번역 사전과 패치 코드를 검증(JSON 스키마·구문 검사) 후 안전하게 자동 반영합니다(`AGY_KO_AUTO_UPDATE=0`으로 코드 자동 업데이트 비활성화 가능).
 - **외부 의존성 제로**: Node.js가 없어도 Antigravity 내장 런타임으로 동작하며, Antigravity v2.43.1 기준 **2,978개 UI 문구 + 115개 동적 패턴**을 지원합니다.
 
 ---
@@ -55,7 +55,7 @@ irm https://raw.githubusercontent.com/sj50179/antigravity-ko/main/install.ps1 | 
 agy-ko launch --restart              # 한국어 패치 모드로 Antigravity 실행/재시작
 agy-ko status                        # 앱 버전, 사전 수, 브리지·서비스·동기화 상태 확인
 agy-ko sync                          # GitHub에서 최신 한국어 사전 즉시 동기화
-agy-ko update                        # 최신 버전으로 업데이트 (비-Git/Windows는 사전 즉시 갱신)
+agy-ko update                        # 최신 버전(코드 + 번역 사전)으로 즉시 업데이트
 agy-ko stop                          # 실행 중인 브리지·워처 중지
 agy-ko service status|start|stop     # 백그라운드 자동 감시 서비스 제어 (install|uninstall 지원)
 ```

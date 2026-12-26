@@ -16,6 +16,11 @@ import {
   syncLocales,
 } from '../src/locale-sync.mjs';
 import {
+  checkSelfUpdate,
+  isAutoUpdateEnabled,
+  readUpdateState,
+} from '../src/self-update.mjs';
+import {
   PROJECT_ROOT,
   detectAntigravityExecutable,
   detectAntigravityVersion,
@@ -490,6 +495,8 @@ async function cmdStatus() {
   const customPath = getCustomLocalePath();
   const syncState = readSyncState();
   const autoSyncOn = isAutoSyncEnabled();
+  const updateState = readUpdateState();
+  const autoUpdateOn = isAutoUpdateEnabled();
   const sourceLabel = bundle.source === 'synced' ? '자동 동기화 사전' : '내장 기본 사전';
 
   const formatSyncTime = (ms) => {
@@ -502,11 +509,18 @@ async function cmdStatus() {
   if (lastChecked) syncSummary += `, 최근 확인: ${lastChecked}`;
   if (lastUpdated) syncSummary += `, 최근 갱신: ${lastUpdated}`;
 
+  const updChecked = formatSyncTime(updateState?.lastCheckedAt);
+  const updUpdated = formatSyncTime(updateState?.lastUpdatedAt);
+  let updateSummary = autoUpdateOn ? '활성 (24시간 주기)' : '비활성 (AGY_KO_AUTO_UPDATE=0)';
+  if (updChecked) updateSummary += `, 최근 확인: ${updChecked}`;
+  if (updUpdated) updateSummary += `, 최근 갱신: ${updUpdated}`;
+
   console.log(`antigravity-ko (CLI: agy-ko) v${cliVersion}`);
   console.log(`  Antigravity 앱   : ${exePath ? `${exePath} (v${appVersion || 'unknown'})` : '설치되지 않음'}`);
   console.log(`  Language Server  : ${lsBinary || '찾을 수 없음'}`);
   console.log(`  번역 사전        : ${bundle.stringCount}개 문구, ${bundle.patternCount}개 패턴 (${sourceLabel}, 사용자 재정의 ${bundle.customStringCount}개)`);
   console.log(`  사전 자동 동기화 : ${syncSummary}`);
+  console.log(`  코드 자동 업데이트 : ${updateSummary}`);
   console.log(`  사용자 재정의    : ${customPath}${fs.existsSync(customPath) ? ' (적용됨)' : ' (없음)'}`);
   console.log(`  앱 실행 상태     : ${appRunning ? '실행 중' : '종료됨'}`);
   console.log(`  CDP 디버깅 포트  : ${cdpAlive ? `활성 (127.0.0.1:${activeInfo.port})` : '비활성'}`);
@@ -554,25 +568,25 @@ async function cmdSync() {
 }
 
 async function cmdUpdate() {
-  if (fs.existsSync(path.join(PROJECT_ROOT, '.git'))) {
-    console.log(`[agy-ko] Git 저장소 업데이트 중 (${PROJECT_ROOT})...`);
-    const res = spawnSync('git', ['-C', PROJECT_ROOT, 'pull', '--ff-only'], {
-      stdio: 'inherit',
-    });
-    if (res.status !== 0) {
-      process.exit(res.status || 1);
-    }
-    clearSyncedLocales();
-    console.log('[agy-ko] 업데이트가 완료되었습니다.');
+  console.log('[agy-ko] GitHub에서 최신 버전(코드 + 번역 사전)을 확인하는 중...');
+  const res = await checkSelfUpdate({ force: true });
+  if (res.status === 'updated') {
+    console.log(
+      `[agy-ko] 최신 버전으로 업데이트했습니다 (v${res.version || 'latest'}, ${res.commitSha ? res.commitSha.slice(0, 7) : 'ok'}).`,
+    );
+    console.log('  ~/.agy-ko/custom.json 사용자 번역 파일은 그대로 보존되었습니다.');
     return;
   }
-
-  console.log('[agy-ko] 비-Git 설치본입니다. 최신 한국어 사전을 바로 내려받아 갱신합니다...');
-  await cmdSync();
-  console.log(
-    '  참고: CLI 실행 코드까지 함께 업데이트하려면 원라인 설치 명령을 다시 실행하세요.\n' +
-      '  ~/.agy-ko/custom.json 사용자 번역 파일은 그대로 보존됩니다.',
-  );
+  if (res.status === 'up-to-date') {
+    console.log('[agy-ko] 이미 최신 버전입니다.');
+    return;
+  }
+  if (res.status === 'skipped' && res.reason === 'dirty-repo') {
+    console.log('[agy-ko] 로컬 Git 작업 트리에 커밋되지 않은 변경 사항이 있어 자동 덮어쓰기를 건너뛰었습니다.');
+    return;
+  }
+  console.error(`[agy-ko] 업데이트에 실패했습니다: ${res.error}`);
+  process.exit(1);
 }
 
 function printHelp() {
@@ -596,6 +610,7 @@ function printHelp() {
 
 환경 변수:
   AGY_KO_AUTO_SYNC=0            하루 1회 사전 자동 동기화 비활성화
+  AGY_KO_AUTO_UPDATE=0          하루 1회 코드·사전 자동 업데이트 비활성화
 
 실행 중 한/영 실시간 전환 단축키:
   macOS   : Cmd + Option + Shift + K
