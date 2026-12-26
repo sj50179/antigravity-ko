@@ -664,3 +664,47 @@ test('translates built-in Antigravity skill descriptions (including >400 char en
   assert.equal(nodes[4].nodeValue, 'plugin');
   assert.match(nodes[5].nodeValue, /^플러그인\(스킬·에이전트·규칙·MCP 서버·훅 묶음\)/);
 });
+
+test('defers auto-install until DOMContentLoaded when injected at document_start', () => {
+  const env = createMockEnv({ hasRoot: false });
+  env.doc.readyState = 'loading';
+  const listeners = new Map();
+  env.doc.addEventListener = (type, fn) => {
+    listeners.set(type, fn);
+  };
+
+  const code = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'renderer-i18n.js'), 'utf8');
+  const context = {
+    window: env.win,
+    document: env.doc,
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+    NodeFilter: { SHOW_TEXT: 4 },
+    MutationObserver: env.win.MutationObserver,
+    __AGY_KO_CONFIG__: {
+      strings: { '2d': '2일', 'New Conversation': '새 대화' },
+      patterns: [{ pattern: '^(\\d+)d$', flags: '', replace: '$1일' }],
+    },
+    setTimeout,
+    clearTimeout,
+  };
+  vm.runInNewContext(code, context);
+
+  // Not yet installed before #root exists
+  assert.equal(env.win.__agyKo, undefined);
+  assert.equal(typeof listeners.get('DOMContentLoaded'), 'function');
+
+  // Simulate HTML parse completing with #root and an untranslated node
+  const root = new MockElement('div', { id: 'root' });
+  const span = new MockElement('span');
+  const txt = new MockText('2d');
+  span.appendChild(txt);
+  root.appendChild(span);
+  env.doc.body.appendChild(root);
+  env.doc.getElementById = (id) => (id === 'root' ? root : null);
+  env.doc.querySelector = (sel) => (sel === '#root' ? root : null);
+  env.doc.readyState = 'interactive';
+
+  listeners.get('DOMContentLoaded')();
+  assert.equal(env.win.__AGY_KO_INSTALLED__, true);
+  assert.equal(txt.nodeValue, '2일');
+});

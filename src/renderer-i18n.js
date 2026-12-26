@@ -632,6 +632,7 @@ function installAgyKo(win, doc, config) {
   };
 
   win.__agyKo = controller;
+  win.__AGY_KO_INSTALLED__ = true;
   translateAll(false);
   startObserver();
   bindShortcut();
@@ -642,9 +643,15 @@ function installAgyKo(win, doc, config) {
 if (typeof globalThis !== 'undefined' && globalThis.__AGY_KO_NODE_TEST__) {
   globalThis.__AGY_KO_INSTALL__ = installAgyKo;
 } else if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  installAgyKo(
-    window,
-    document,
-    typeof __AGY_KO_CONFIG__ !== 'undefined' ? __AGY_KO_CONFIG__ : {},
-  );
+  const runInstall = () =>
+    installAgyKo(
+      window,
+      document,
+      typeof __AGY_KO_CONFIG__ !== 'undefined' ? __AGY_KO_CONFIG__ : {},
+    );
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runInstall, { once: true });
+  } else {
+    runInstall();
+  }
 }
